@@ -1,0 +1,53 @@
+# ============================================================
+# Stage1 复现型 LoRA SFT — LLaMA-Factory 配置
+# 基座 Qwen2.5-7B-Instruct; 学延边刺客当日读盘表达(天然无泄露)。
+#
+# 跑法(AutoDL A100 40G):
+#   1) pip install -U "llamafactory[torch,metrics]"   (或 git clone LLaMA-Factory 后 pip install -e .)
+#   2) 把本目录(data_store/sft)作为 dataset_dir: 内含 dataset_info.json + stage1.jsonl/stage2.jsonl
+#   3) 训练:  llamafactory-cli train stage1_train.yaml
+#   4) 产物:  saves/ybian/stage1 (adapter-A)
+# 显存不够: 换 Qwen2.5-7B + quantization_bit: 4 (QLoRA), 或 cutoff_len 降到 3072。
+# ============================================================
+
+### model
+model_name_or_path: Qwen/Qwen2.5-7B-Instruct
+trust_remote_code: true
+
+### method
+stage: sft
+do_train: true
+finetuning_type: lora
+lora_rank: 16          # 小数据(780样本)防过拟合: 由旧计划 64 降为 16
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target: all
+
+### dataset
+dataset: ybian_stage1
+dataset_dir: D:/workspace/zmServer/data_store/sft   # AutoDL 上改成实际上传路径
+template: qwen
+cutoff_len: 4096
+overwrite_cache: true
+preprocessing_num_workers: 8
+val_size: 0.05          # 训练内验证切分(早停看 eval_loss)
+
+### train
+output_dir: saves/ybian/stage1
+per_device_train_batch_size: 2
+gradient_accumulation_steps: 8
+learning_rate: 1.0e-4
+num_train_epochs: 3.0
+lr_scheduler_type: cosine
+warmup_ratio: 0.03
+weight_decay: 0.0
+logging_steps: 10
+eval_strategy: steps
+eval_steps: 50
+save_steps: 100
+load_best_model_at_end: true
+metric_for_best_model: eval_loss
+early_stopping_patience: 4
+bf16: true
+flash_attn: fa2
+report_to: none

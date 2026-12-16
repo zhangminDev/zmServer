@@ -1,0 +1,35 @@
+# ===== Python =====
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+
+# ===== 大数据 / 可再生产物 (不入 git, 数据本身走快照备份) =====
+data_store/
+*.duckdb
+*.duckdb.wal
+*.sqlite
+models/
+train_data/
+logs/
+# SFT 产出可由 scripts/build_sft_dataset.py 重建, 体积大不入库
+*.jsonl
+*.sample.txt
+
+# ===== 敏感: 登录 Cookie / API Token / 密钥 =====
+*cookie*
+*.ck
+jj_ck.json
+*_ck.json
+.env
+secrets*
+
+# ===== tgb-cli: 第三方克隆(可重新 git clone), 整体不入库 =====
+tools/tgb-cli/
+
+# ===== 杂项 =====
+.DS_Store
+Thumbs.db
+*.tmp

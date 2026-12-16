@@ -1,0 +1,64 @@
+# ============================================================
+# Stage2 命中型 LoRA SFT — 在 Stage1 adapter-A 上续训
+# 把延边读盘表达对齐到"事后验证真≥5板"的候选(目标=每日潜在主升候选榜)。
+#
+# 跑法(接 Stage1 产物 saves/ybian/stage1):
+#   llamafactory-cli train stage2_train.yaml
+#   产物: saves/ybian/stage2 (adapter-B)
+#
+# 两种续训策略(二选一):
+#   A) 顺序续训(本配置): adapter_name_or_path 指向 stage1, 只喂 stage2。
+#   B) 混采打底防遗忘: 注释掉 adapter_name_or_path, 改 dataset: ybian_stage1,ybian_stage2
+#      并从基座重训 4 epochs。回测哪个好用哪个。
+#
+# 合并权重供 vLLM 推理:
+#   llamafactory-cli export stage2_export.yaml   (见本文件末尾字段; 或单独 export 配置)
+# ============================================================
+
+### model
+model_name_or_path: Qwen/Qwen2.5-7B-Instruct
+adapter_name_or_path: saves/ybian/stage1   # 策略A: 续训 Stage1 的 adapter-A
+trust_remote_code: true
+
+### method
+stage: sft
+do_train: true
+finetuning_type: lora
+lora_rank: 16
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target: all
+
+### dataset
+dataset: ybian_stage2
+dataset_dir: D:/workspace/zmServer/data_store/sft
+template: qwen
+cutoff_len: 4096
+overwrite_cache: true
+preprocessing_num_workers: 8
+val_size: 0.05
+
+### train
+output_dir: saves/ybian/stage2
+per_device_train_batch_size: 2
+gradient_accumulation_steps: 8
+learning_rate: 7.0e-5        # 续训略降 lr, 防冲掉 Stage1 表达
+num_train_epochs: 2.0
+lr_scheduler_type: cosine
+warmup_ratio: 0.03
+weight_decay: 0.0
+logging_steps: 10
+eval_strategy: steps
+eval_steps: 40
+save_steps: 80
+load_best_model_at_end: true
+metric_for_best_model: eval_loss
+early_stopping_patience: 4
+bf16: true
+flash_attn: fa2
+report_to: none
+
+### export (合并成整权重给 vLLM; 用 llamafactory-cli export 时生效)
+export_dir: models/ybian-qwen2.5-7b
+export_size: 4
+export_legacy_format: false

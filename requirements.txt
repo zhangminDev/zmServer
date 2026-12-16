@@ -1,0 +1,36 @@
+# ===== 数据采集 =====
+akshare>=1.12.0
+tushare>=1.4.0
+pandas>=2.0
+numpy>=1.24
+
+# ===== 数据库 =====
+duckdb>=0.9
+
+# ===== RAG向量库 =====
+chromadb>=0.4
+sentence-transformers>=2.3
+
+# ===== LLM =====
+openai>=1.10
+transformers>=4.37
+peft>=0.7
+datasets>=2.16
+trl>=0.7
+accelerate>=0.25
+torch>=2.1
+
+# ===== 服务 =====
+fastapi>=0.100
+uvicorn>=0.25
+pydantic>=2.0
+sse-starlette>=1.8
+httpx>=0.25
+
+# ===== 工具 =====
+pypinyin>=0.50
+jieba>=0.42
+tqdm>=4.66
+loguru>=0.7
+apscheduler>=3.10
+python-dotenv>=1.0
