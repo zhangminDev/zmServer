@@ -1,0 +1,17 @@
+# 统一换行: 文本存 LF, 避免跨平台(Windows 编辑 / Linux 运行)踩坑
+* text=auto eol=lf
+
+# 明确强制脚本用 LF (cron/bash 遇 CRLF 会报 bad interpreter)
+*.sh    text eol=lf
+*.bash  text eol=lf
+crontab.example text eol=lf
+
+# Windows 专用文件保持 CRLF
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# 二进制
+*.png binary
+*.jpg binary
+*.duckdb binary
+*.parquet binary
