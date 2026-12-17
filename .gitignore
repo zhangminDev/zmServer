@@ -18,6 +18,10 @@ logs/
 *.jsonl
 *.sample.txt
 
+# 上云训练打包产物
+dist/
+*.tar.gz
+
 # ===== 敏感: 登录 Cookie / API Token / 密钥 =====
 *cookie*
 *.ck

@@ -1,0 +1,57 @@
+# ============================================================
+# 混采单阶段 LoRA SFT — 推荐★主配置 (LLaMA-Factory)
+# 基座 Qwen2.5-7B-Instruct; 一锅训 ybian_all(= stage1复现 + stage2整榜 + 单票正/负例, 约6123条)。
+# 相比两段式顺序续训更简单、无遗忘风险, 适合作为第一次上云基线。
+#
+# 跑法(见 TRAIN_ON_AUTODL.md):
+#   llamafactory-cli train mixed_train.yaml      # 产物 saves/ybian/mixed (adapter)
+#   llamafactory-cli train mixed_export.yaml ... 或直接下面 export 段合并给 vLLM
+# 显存不足(A10 24G): 加 quantization_bit: 4 走 QLoRA; 或 cutoff_len 降到 3072 / 2048。
+# ============================================================
+
+### model
+model_name_or_path: Qwen/Qwen2.5-7B-Instruct
+trust_remote_code: true
+
+### method
+stage: sft
+do_train: true
+finetuning_type: lora
+lora_rank: 16          # 小样本防过拟合
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target: all
+
+### dataset
+dataset: ybian_all     # 混采总集(含 --augment 单票正负例)
+dataset_dir: data      # 把 sft 目录内容拷进 LLaMA-Factory/data/; 或改绝对路径
+template: qwen
+cutoff_len: 4096
+overwrite_cache: true
+preprocessing_num_workers: 8
+val_size: 0.05
+
+### train
+output_dir: saves/ybian/mixed
+per_device_train_batch_size: 2
+gradient_accumulation_steps: 8
+learning_rate: 1.0e-4
+num_train_epochs: 3.0
+lr_scheduler_type: cosine
+warmup_ratio: 0.03
+weight_decay: 0.0
+logging_steps: 10
+eval_strategy: steps
+eval_steps: 50
+save_steps: 100
+load_best_model_at_end: true
+metric_for_best_model: eval_loss
+early_stopping_patience: 4
+bf16: true
+flash_attn: fa2
+report_to: none
+
+### export (合并成整权重供 vLLM 推理; llamafactory-cli export 本文件即生效)
+export_dir: models/ybian-qwen2.5-7b-mixed
+export_size: 4
+export_legacy_format: false

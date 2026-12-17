@@ -8,8 +8,9 @@
 #
 # 两种续训策略(二选一):
 #   A) 顺序续训(本配置): adapter_name_or_path 指向 stage1, 只喂 stage2。
-#   B) 混采打底防遗忘: 注释掉 adapter_name_or_path, 改 dataset: ybian_stage1,ybian_stage2
-#      并从基座重训 4 epochs。回测哪个好用哪个。
+#   B) 混采打底防遗忘(推荐★): 直接用 mixed_train.yaml — 从基座单阶段训 ybian_all
+#      (已含 stage1+stage2整榜+单票正负例 6123 条), 更简单更稳, 免去续训遗忘风险。
+#      手工等价: 注释 adapter_name_or_path, 改 dataset: ybian_all, num_train_epochs: 3 从基座重训。
 #
 # 合并权重供 vLLM 推理:
 #   llamafactory-cli export stage2_export.yaml   (见本文件末尾字段; 或单独 export 配置)
@@ -31,7 +32,7 @@ lora_target: all
 
 ### dataset
 dataset: ybian_stage2
-dataset_dir: D:/workspace/zmServer/data_store/sft
+dataset_dir: data          # 把 sft 目录内容拷进 LLaMA-Factory/data/; 或改成上传后绝对路径
 template: qwen
 cutoff_len: 4096
 overwrite_cache: true

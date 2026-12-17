@@ -25,7 +25,7 @@ lora_target: all
 
 ### dataset
 dataset: ybian_stage1
-dataset_dir: D:/workspace/zmServer/data_store/sft   # AutoDL 上改成实际上传路径
+dataset_dir: data          # 把 sft 目录内容拷进 LLaMA-Factory/data/ 并用相对路径; 或改成上传后的绝对路径
 template: qwen
 cutoff_len: 4096
 overwrite_cache: true
