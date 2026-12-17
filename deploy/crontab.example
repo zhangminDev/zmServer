@@ -18,3 +18,6 @@ PY=/root/zmServer/.venv/bin/python
 
 # 3) 每周重训数据准备: 周日 21:00 重建数据集并快照, 打印本次 GPU 训练命令
 0 21 * * 0     PROJ=$PROJ PY=$PY bash $PROJ/scripts/weekly_retrain.sh >> $PROJ/logs/retrain.log 2>&1
+
+# 4) 每日数据快照备份: 凌晨 2:00 低峰整库压缩备份(保留最近14份) -> 再手动传网盘/OSS
+0 2 * * *      cd $PROJ/scripts && $PY backup_data.py --keep 14 >> $PROJ/logs/backup.log 2>&1
