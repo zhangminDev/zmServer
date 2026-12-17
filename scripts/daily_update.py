@@ -12,6 +12,7 @@ from loguru import logger
 from src.data.db import DatabaseManager
 from src.data.collector import LimitUpCollector
 import fetch_index
+import fetch_min
 
 
 def main():
@@ -29,6 +30,14 @@ def main():
         fetch_index.update_index(db)
     except Exception as e:
         print(f"指数更新失败(不影响涨停数据): {e}")
+
+    # 3) 抓取当日涨停/炸板票的5分钟分时(akshare/东财, 向前累积; 失败不影响主流程)
+    try:
+        latest = db.get_stats().get('latest_trade_date')
+        if latest:
+            fetch_min.fetch_day(db, trade_date=str(latest).replace('-', ''))
+    except Exception as e:
+        print(f"分时采集失败(不影响主数据): {e}")
 
     # 输出统计
     stats = db.get_stats()
